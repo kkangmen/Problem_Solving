@@ -2,25 +2,20 @@ import java.util.*;
 
 class Solution {
     
-    List<int[]> answer;
+    static List<int[]> answer = new ArrayList<>();
     
-    public void hanoi(int n, int from, int to, int temp){
-        
-        if (n == 1){
-            answer.add(new int[]{from, to});
-            // System.out.println(n + "을 " + from + "에서 " + to + "로 이동.");
+    public void hanoi(int N, int from, int to, int via){
+        if (N == 1){
+            answer.add(new int[]{from, to});        
             return;
-        }
+        }    
         
-        hanoi(n-1, from, temp, to);
+        hanoi(N-1, from, via, to);
         answer.add(new int[]{from, to});
-        // System.out.println("move()함수: " + n + "을 " + from + "에서 " + to + "로 이동.");
-        hanoi(n-1, temp, to, from);
+        hanoi(N-1, via, to, from);
     }
     
     public List<int[]> solution(int n) {
-        answer = new ArrayList<>();
-        
         hanoi(n, 1, 3, 2);
         return answer;
     }
