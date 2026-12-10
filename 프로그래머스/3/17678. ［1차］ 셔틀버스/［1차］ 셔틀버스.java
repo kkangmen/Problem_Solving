@@ -1,60 +1,58 @@
 import java.util.*;
+
 class Solution {
+    public String toStrTime(int time){    
+        return String.format("%02d:%02d", time/60, time%60);
+    }
+    public int toTime(String time){
+        String[] hourMin = time.split(":");
+        int hour = Integer.parseInt(hourMin[0]);
+        int min = Integer.parseInt(hourMin[1]);
+        
+        return hour*60 + min;
+    }
+    
     public String solution(int n, int t, int m, String[] timetable) {
         String answer = "";
-        int answerTime = 0;
-        // n = 운행 횟수, t = 운행 간격, m = 최대 크루 수
-        // 09시부터 n회, t분 간격 도착
         
-        // 분단위로 통일
-        List<Integer> crewList = new ArrayList<>();
-        for (String s : timetable){
-            int hour = Integer.parseInt(s.split(":")[0]);
-            int min = Integer.parseInt(s.split(":")[1]);
-            crewList.add(hour*60+min);
-        }
-        Collections.sort(crewList);
+        // timetable을 오름차순 정렬
+        Arrays.sort(timetable);
         
-        int arrivalTime = 60*9;
-        int crewIdx = 0;
-        int maxCrew = m;
-        int lastBoardTime = 0;
-        
-        // 운행 횟수만큼 반복
-        for (int i = 0; i < n; i++){
-            int curCrew = 0;
-            
-            // 해당 시간 전에 온 사람들을 최대 m명 태운다.
-            while (crewIdx < crewList.size()){
-                if (crewList.get(crewIdx) <= arrivalTime && curCrew < maxCrew){
-                    lastBoardTime = crewList.get(crewIdx);
-                    crewIdx++;
-                    curCrew++;
-                } else {
-                    break;
-                }
+        int time = 540;
+        int count = 1;
+        int idx = 0;
+        // 아래를 n만큼 반복
+        while (count <= n){
+            // 해당 시간과 작거나 같은 시간에 온 사람들 태운다.
+            int peopleCnt = 0;
+            int lastPerson = 0;
+            while (idx < timetable.length && toTime(timetable[idx]) <= time 
+                   && peopleCnt < m){
+                lastPerson = toTime(timetable[idx]);
+                idx += 1;
+                peopleCnt += 1;
             }
             
-            // 만약 마지막 운행이었다면
-            if (i == n-1){
-                // 자리가 남아있다면 해당 버스 시각이 정답
-                if (curCrew < maxCrew){
-                    answerTime = arrivalTime;
+            // 마지막 차가 아니었다면
+            if (count != n){
+                // count와 시간을 증가시킨다.
+                count += 1;
+                time += t;
+            }
+            // 만약 마지막 차였다면 중단
+            else {
+                // 남은 자리가 있다면 버스 출발과 같은 시작
+                if (peopleCnt < m){
+                    // System.out.println("남은 자리가 있다, 시간 = " + time);
+                    answer = toStrTime(time);
                 }
-                // 자리가 남아있지 않다면 마지막 탄 사람 - 1분이 정답
+                // 남은 자리가 없다면 min(이전 태운 사람보다 1분 빠르게, 버스 출발시각)
                 else {
-                    answerTime = lastBoardTime-1;
+                    answer = toStrTime(Math.min(lastPerson-1, time));
                 }
+                break;
             }
-            
-            // 다음 도착 시간 갱신
-            arrivalTime += t;
         }
-        
-        int answerHour = answerTime/60;
-        int answerMin = answerTime%60;
-        
-        
-        return String.format("%02d:%02d", answerHour, answerMin);
+        return answer;
     }
 }
