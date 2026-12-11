@@ -1,15 +1,35 @@
+import java.util.*;
+
 class Solution
 {
-    public int palin(int left, int right, String s){
+    public int findIfOdd(String s, int idx){
+        // 가운데부터 시작해서 양쪽으로 증가
+        // 만약 좌우가 서로 다르면 중단, 길이 리턴
+        int left = idx;
+        int right = idx;
+        while (0 <= left && right < s.length()
+               && s.charAt(left) == s.charAt(right)){
+            left -= 1;
+            right += 1;
+        }
+        return right-left-1;
+    }
+    
+    public int findIfEven(String s, int leftIdx, int rightIdx){
+        // 가운데부터 시작해서 양쪽으로 증가 adda
+        // 만약 좌우가 다르면 중단, 길이 리턴
+        int left = leftIdx;
+        int right = rightIdx;
         
-        // left == right & left >= 0 & right < s.length()이면 계속
-        while (0 <= left && right < s.length() &&
-              s.charAt(left) == s.charAt(right)){
-            left--;
-            right++;
+        if (s.charAt(left) != s.charAt(right)){
+            return 0;
         }
         
-        // 길이 리턴
+        while (0 <= left && right < s.length()
+               && s.charAt(left) == s.charAt(right)){
+            left -= 1;
+            right += 1;
+        }
         return right-left-1;
     }
     
@@ -17,16 +37,19 @@ class Solution
     {
         int answer = 0;
 
-        // 각 자리마다
-        for (int i = 0; i < s.length(); i++){
-            // 좌우로 이동하여 펠린드롬일때까지 반복
-            // 중앙 문자가 1일때,
-            int length = palin(i, i, s);
-            // 중앙 무자가 2개일떄, 
-            int length2 = palin(i, i+1, s);
+        if (s.length() == 1){
+            return 1;
+        }
+        
+        // s를 순회하면서 각 지점마다 펠린드롬을 찾음
+        for (int i = 0; i < s.length()-1; i++){
+            // 홀수일때,
+            int length1 = findIfOdd(s, i);   
+            // 짝수일때
+            int length2 = findIfEven(s, i, i+1);
             
-            // 해당 길이를 최신화
-            answer = Math.max(answer, Math.max(length, length2));
+            // System.out.println("i = " + i + " length1 = " + length1 + " length2 = " + length2);
+            answer = Math.max(length2, Math.max(length1, answer));
         }
         return answer;
     }
