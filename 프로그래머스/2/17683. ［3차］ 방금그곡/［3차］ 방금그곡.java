@@ -2,53 +2,45 @@ import java.util.*;
 
 class Solution {
     
-    public int time(String clock){
-        String[] arr = clock.split(":");
-        
-        return Integer.parseInt(arr[0])*60 + Integer.parseInt(arr[1]);
-    }
-    
-    public String convert(String sound){
-        return sound.replace("C#", "c")
+    public String change(String music){
+        return music.replace("C#", "c")
             .replace("D#", "d")
             .replace("F#", "f")
             .replace("G#", "g")
             .replace("A#", "a");
     }
     
+    public int toTime(String time){
+        int hour = Integer.parseInt(time.split(":")[0]);
+        int min = Integer.parseInt(time.split(":")[1]);
+        
+        return hour*60 + min;
+    }
+    
     public String solution(String m, String[] musicinfos) {
-        String answer = "";
-        
-        int candidate = 0;
-        
-        // m의 C# 같은거는 소문자 c로 바꾼다.
-        m = convert(m);
-        
-        // 각 음악 정보마다
-        for (int i = 0; i < musicinfos.length; i++){
-            String musicInfo = musicinfos[i];
+        String answer = "(None)";
+        int answerLatency = 0;
+        // musicinfos를 순회하면서
+        for (String musicinfo : musicinfos){
+            // 제목, 악보정보, 지속시간을 분리
+            String[] info = musicinfo.split(",");
+            String title = info[2];
+            String music = change(info[3]);
+            int latency = toTime(info[1]) - toTime(info[0]);
             
-            // 해당 음악을 title, melody, latency로 나눈다.
-            // 이때 melody의 C# 같은거는 소문자 c로 바꾼다.
-            String[] arr = musicInfo.split(",");
-            String title = arr[2];
-            String melody = convert(arr[3]);
-            int latency = time(arr[1]) - time(arr[0]);
+            // 총 음악정보는 지속시간/악보정보길이만큼 repeat
+            // 지속시간%악보정보길이만큼 추가
+            String totalMusic = music.repeat(latency/music.length())
+                + music.substring(0, latency%music.length());
             
-            // latency 만큼 melody를 반복해서 늘린다.
-            int quot = latency / melody.length();
-            int remain = latency % melody.length();
-            String totalMelody = melody.repeat(quot) + melody.substring(0, remain);
-            
-            // melody.contains(m)이고 기존 latency보다 길다면 최신화한다.
-            if (totalMelody.contains(m) && candidate < latency){
-                answer = title;
-                candidate = latency;
+            // 총 음악정보안에 치환(m)이 포함되어있다면
+            if (totalMusic.contains(change(m))){
+                // 지속시간이 더 긴 것이 정답
+                if (answerLatency < latency){
+                    answerLatency = latency;
+                    answer = title;
+                }
             }
-        }
-        
-        if (candidate == 0){
-            return "(None)";
         }
         return answer;
     }
