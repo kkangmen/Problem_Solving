@@ -28,10 +28,12 @@ class Solution {
             String music = change(info[3]);
             int latency = toTime(info[1]) - toTime(info[0]);
             
-            // 총 음악정보는 지속시간/악보정보길이만큼 repeat
-            // 지속시간%악보정보길이만큼 추가
-            String totalMusic = music.repeat(latency/music.length())
-                + music.substring(0, latency%music.length());
+            // 총 음악정보는 총 시간만큼 반복하면서 추가
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < latency; i++){
+                sb.append(music.charAt(i%music.length()));
+            }
+            String totalMusic = sb.toString();
             
             // 총 음악정보안에 치환(m)이 포함되어있다면
             if (totalMusic.contains(change(m))){
