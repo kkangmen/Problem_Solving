@@ -1,36 +1,38 @@
 import java.util.*;
 
 class Solution {
+    static String[][] map;
+    static boolean[][] isVisited;
+    static int n; 
+    static int m;
+    static int[] dx = {0, 1, 0, -1};
+    static int[] dy = {1, 0, -1, 0};
     
-    char[][] map;
-    int[] dx = {0, 1, 0, -1};
-    int[] dy = {1, 0, -1, 0};
-    int row = 0; int col = 0;
-    
-    public void bfs(char ch){
+    public void bfs(String str){
+        // isVisited 초기화
+        isVisited = new boolean[n][m];
+        // (0,0) 큐에 삽입, true
         Queue<int[]> q = new LinkedList<>();
-        boolean[][] isVisited = new boolean[row+2][col+2];
-        // (0,0) 삽입
         q.offer(new int[]{0,0});
         isVisited[0][0] = true;
-        
-        // 큐가 빌 때까지
+        // 큐가 빌때까지
         while (!q.isEmpty()){
+            // 큐에서 하나 추출
             int[] curNode = q.poll();
+            // 상하좌우 탐색
             for (int i = 0; i < 4; i++){
                 int nx = curNode[0] + dx[i];
                 int ny = curNode[1] + dy[i];
-                
-                if (0 <= nx && nx < row+2 && 0 <= ny && ny < col+2){
-                    // 만약 '-'라면 큐에 추가
-                    if (map[nx][ny] == '-' && !isVisited[nx][ny]){
-                        isVisited[nx][ny] = true;
+                if (0 <= nx && nx < n && 0 <= ny && ny < m && !isVisited[nx][ny]){
+                    // false이고 '-'라면 true후 큐에 삽입
+                    if (map[nx][ny].equals("-")){
                         q.offer(new int[]{nx, ny});
-                    }
-                    // 만약 '찾는 문자라면' 해당 칸을 '-'로 바꾼다.
-                    if (map[nx][ny] == ch && !isVisited[nx][ny]){
                         isVisited[nx][ny] = true;
-                        map[nx][ny] = '-';
+                    }
+                    // 찾는 문자라면 true와 '-'로 변경
+                    if (map[nx][ny].equals(str)){
+                        map[nx][ny] = "-";
+                        isVisited[nx][ny] = true;
                     }
                 }
             }
@@ -40,52 +42,46 @@ class Solution {
     public int solution(String[] storage, String[] requests) {
         int answer = 0;
         
-        row = storage.length;
-        col = storage[0].length();
-        // map 선언 및 storage를 map에 삽입
-        // 이때 크기 1 패딩을 추가한다.
-        map = new char[row+2][col+2];
-        for (int i = 0; i < row+2; i++){
-            for (int j = 0; j < col+2; j++){
-                if (i == 0 || j == 0 || i == row+1 || j == col+1){
-                    map[i][j] = '-';
-                } else {
-                    map[i][j] = storage[i-1].charAt(j-1);
+        // 가로, 세로 패딩 추가
+        // map 선언 및 저장
+        n = storage.length+2;
+        m = storage[0].length()+2;
+        map = new String[n][m];
+        for (int i = 0; i < n; i++){
+            for (int j = 0; j < m; j++){
+                if (i == 0 || j == 0 || i == n-1 || j == m-1){
+                    map[i][j] = "-";
+                }
+                else {
+                    map[i][j] = String.valueOf(storage[i-1].charAt(j-1));
                 }
             }
         }
         
-        // 각 request 마다
+        // 각 요청마다
         for (String request : requests){
-            // 만약 한글자라면
+            // 한 자리 수라면 -> BFS
             if (request.length() == 1){
-                // (0,0)부터 bfs 시작
-                bfs(request.charAt(0));
-            } else {
-            // 만약 두 글자라면
-                // map 전체 순회하여 해당 문자를 전부 '-'로 바꿈.
-                for (int i = 1; i < row+1; i++){
-                    for (int j = 1; j < col+1; j++){
-                        if (map[i][j] == request.charAt(0)){
-                            map[i][j] = '-';
+                bfs(request);
+            }
+            // 두 자리라면
+            else {
+                // 이중 for문으로 해당 문자 '-'로 바꿈
+                for (int i = 0; i < n; i++){
+                    for (int j = 0; j < m; j++){
+                        if (map[i][j].equals(String.valueOf(request.charAt(0)))){
+                            map[i][j] = "-";
                         }
                     }
                 }
             }
-            
-            // 출력
-            // for (int i = 0; i < row+2; i++){
-            //     for (int j = 0; j < col+2; j++){
-            //         System.out.print(map[i][j] + " ");
-            //     }
-            //     System.out.println();
-            // }
         }
-        // 최종적으로 '-'가 아닌 갯수가 정답
-        for (int i = 0; i < row+2; i++){
-            for (int j = 0; j < col+2; j++){
-                if (map[i][j] != '-'){
-                    answer++;
+        
+        // 전체 map을 순회하며 '-'의 갯수 총합이 정답
+        for (int i = 1; i < n-1; i++){
+            for (int j = 1; j < m-1; j++){
+                if (!map[i][j].equals("-")){
+                    answer+=1;
                 }
             }
         }
