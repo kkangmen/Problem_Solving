@@ -1,15 +1,6 @@
 import java.util.*;
 
 class Solution {
-    class Info {
-        String genre;
-        int play;
-        Info(String genre, int play){
-            this.genre = genre;
-            this.play = play;
-        }
-    }
-    
     public List<Integer> solution(String[] genres, int[] plays) {
         List<Integer> answer = new ArrayList<>();
         
@@ -36,25 +27,24 @@ class Solution {
                return Integer.compare(o2[1], o1[1]); 
             });
         }
+        
         // List<장르> 장르 리스트를 만들어 재생수 내림차순으로 정렬
-        List<Info> genreList = new ArrayList<>();
-        for (String key : genreMap.keySet()){
-            genreList.add(new Info(key, genreMap.get(key)));
-        }
+        List<String> genreList = new ArrayList<>(genreMap.keySet());
         Collections.sort(genreList, (o1, o2) -> {
-           return Integer.compare(o2.play, o1.play); 
+           return Integer.compare(genreMap.get(o2), genreMap.get(o1)); 
         });
+        
         // 리스트를 순회하며
-        for (Info i : genreList){
-            List<int[]> musicList = playMap.get(i.genre);
+        for (String genre : genreList){
+            List<int[]> song = playMap.get(genre);
             // map.size()가 1이하라면 하나(등록번호)를 넣고
-            if (musicList.size() <= 1){
-                answer.add(musicList.get(0)[0]);
+            if (song.size() <= 1){
+                answer.add(song.get(0)[0]);
             }
-            // 2이상이라면 2개까 넣음
+            // 2이상이라면 2개까지 넣음
             else {
-                answer.add(musicList.get(0)[0]);
-                answer.add(musicList.get(1)[0]);
+                answer.add(song.get(0)[0]);
+                answer.add(song.get(1)[0]);
             }
         }
         return answer;
