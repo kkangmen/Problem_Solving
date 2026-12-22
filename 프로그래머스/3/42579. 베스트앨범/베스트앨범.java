@@ -1,58 +1,62 @@
 import java.util.*;
+
 class Solution {
-    
-    class Song {
-        int num;
-        int plays;
-        Song (int num, int plays){
-            this.num = num;
-            this.plays = plays;
+    class Info {
+        String genre;
+        int play;
+        Info(String genre, int play){
+            this.genre = genre;
+            this.play = play;
         }
     }
     
-    public int[] solution(String[] genres, int[] plays) {
+    public List<Integer> solution(String[] genres, int[] plays) {
         List<Integer> answer = new ArrayList<>();
         
-        // Map<장르, 총수록곡> 삽입
-        // Map<장르, List<Song>> 삽입
+        // Map<장르, 총 재생수> 장르맵
         Map<String, Integer> genreMap = new HashMap<>();
-        Map<String, List<Song>> songMap = new HashMap<>();
-        
         for (int i = 0; i < genres.length; i++){
             genreMap.put(genres[i], genreMap.getOrDefault(genres[i], 0) + plays[i]);
-            
-            if (!songMap.containsKey(genres[i])){
-                songMap.put(genres[i], new ArrayList<>());
-            }
-            
-            songMap.get(genres[i]).add(new Song(i, plays[i]));
         }
-
-        // 장르맵의 키를 장르리스트로 만들어 정렬한다.
-        List<String> genreList = new ArrayList<>(genreMap.keySet());
-        Collections.sort(genreList, (o1, o2) -> {
-            return Integer.compare(genreMap.get(o2), genreMap.get(o1));
-        });
         
-        // 장르리스트 순서대로
-        for (int i = 0; i < genreList.size(); i++){
-            // get해와서 List를 또 정렬
-            List<Song> songList = songMap.get(genreList.get(i));
-            
-            if (songList.size() == 1){
-                answer.add(songList.get(0).num);
-            }
-            
-            else {
-                Collections.sort(songList, (o1, o2) -> {
-                    return Integer.compare(o2.plays, o1.plays);
-                });
-                answer.add(songList.get(0).num);
-                answer.add(songList.get(1).num);
-            }
-            // size가 1이라면 그대로 정답에 넣고
-            // size가 2이상이면 맨앞 2개만 정답에 넣는다.
+        // Map<장르, LIst<등록번호, 재생 수>> 선언 및 저장
+        // list 정렬 (재생 수 내림차순, 등록번호 오름차순)
+        Map<String, List<int[]>> playMap = new HashMap<>();
+        for (String key : genreMap.keySet()){
+            playMap.put(key, new ArrayList<>());
         }
-        return answer.stream().mapToInt(i->i).toArray();
+        for (int i = 0; i < genres.length; i++){
+            playMap.get(genres[i]).add(new int[]{i, plays[i]});
+        }
+        for (String key : playMap.keySet()){
+            Collections.sort(playMap.get(key), (o1, o2) -> {
+                if (o1[1] == o2[1]){
+                    return Integer.compare(o1[0], o2[0]);
+                }
+               return Integer.compare(o2[1], o1[1]); 
+            });
+        }
+        // List<장르> 장르 리스트를 만들어 재생수 내림차순으로 정렬
+        List<Info> genreList = new ArrayList<>();
+        for (String key : genreMap.keySet()){
+            genreList.add(new Info(key, genreMap.get(key)));
+        }
+        Collections.sort(genreList, (o1, o2) -> {
+           return Integer.compare(o2.play, o1.play); 
+        });
+        // 리스트를 순회하며
+        for (Info i : genreList){
+            List<int[]> musicList = playMap.get(i.genre);
+            // map.size()가 1이하라면 하나(등록번호)를 넣고
+            if (musicList.size() <= 1){
+                answer.add(musicList.get(0)[0]);
+            }
+            // 2이상이라면 2개까 넣음
+            else {
+                answer.add(musicList.get(0)[0]);
+                answer.add(musicList.get(1)[0]);
+            }
+        }
+        return answer;
     }
 }
