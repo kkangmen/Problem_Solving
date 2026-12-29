@@ -1,54 +1,44 @@
 import java.util.*;
 
 class Solution {
-    
-    Queue<Integer> pq = new PriorityQueue<>();
-    
-    public int removeBiggest(){
-        Stack<Integer> s = new Stack<>();
-        while (!pq.isEmpty()){
-            s.push(pq.poll());
-        }
-        int num = s.pop();
-        while (!s.isEmpty()){
-            pq.offer(s.pop());
-        }
-        return num;
-    }
-    
     public int[] solution(String[] operations) {
         int[] answer = new int[2];
         
-        for (String s : operations){
-            String order = s.split(" ")[0];
-            int number = Integer.parseInt(s.split(" ")[1]);
+        // 최소힙, 최대힙 선언
+        Queue<Integer> minHeap = new PriorityQueue<>();
+        Queue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());
+        
+        // operations 반복
+        for (String operation : operations){
+            String op = operation.split(" ")[0];
+            int num = Integer.parseInt(operation.split(" ")[1]);
             
-            if (order.equals("I")){
-                pq.offer(number);
+            // I라면 양쪽에 모두 삽입
+            if (op.equals("I")){
+                minHeap.offer(num);
+                maxHeap.offer(num);
             } else {
-                // 우선순위 큐가 비어있으면 무시
-                if (pq.isEmpty()){
-                    continue;
+            // 최소힙 || 최대힙 비어있으면 continue
+                if (minHeap.isEmpty() || maxHeap.isEmpty()) continue;
+            // D 1이라면 최대값 삭제 (최대힙에서 제거)하고 최소힙.remove
+                if (num == 1){
+                    minHeap.remove(maxHeap.poll());
                 }
-                
-                if (number == 1){
-                    removeBiggest();
-                } else {
-                    pq.poll();
+            // D -1이라면 최소힙 삭제, 최대힙 remove
+                else {
+                    maxHeap.remove(minHeap.poll());
                 }
             }
-        }    
-        
-        if (pq.isEmpty()){
+        }
+        // 비어있다면 [0,0]
+        if (minHeap.isEmpty()){
             answer[0] = 0;
             answer[1] = 0;
-        } else {
-            answer[0] = removeBiggest();
-            if (pq.isEmpty()){
-                answer[1] = answer[0];
-            } else {
-                answer[1] = pq.poll();                
-            }
+        }
+        // 아니라면 최대힙, 최소힙에서 출력
+        else {
+            answer[0] = maxHeap.poll();
+            answer[1] = minHeap.poll();
         }
         return answer;
     }
