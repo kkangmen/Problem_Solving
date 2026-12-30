@@ -2,71 +2,67 @@ import java.util.*;
 
 class Solution {
     class Info {
-        String name;
-        int time;
-        Info (String name, int time){
-            this.name = name;
-            this.time = time;
+        String subject;
+        int remain;
+        Info (String subject, int remain){
+            this.subject = subject;
+            this.remain = remain;
         }
     }
     public int toTime(String time){
         String[] arr = time.split(":");
         int hour = Integer.parseInt(arr[0]);
         int min = Integer.parseInt(arr[1]);
-        
         return hour*60 + min;
     }
     public List<String> solution(String[][] plans) {
         List<String> answer = new ArrayList<>();
         
-        Stack<Info> s = new Stack<>();
-        
-        // plans를 시작시간 순으로 정렬
-        Arrays.sort(plans, (o1, o2) -> {
-           return o1[1].compareTo(o2[1]); 
-        });
-
-        // plans를 반복하면서 
+        Stack<Info> stack = new Stack<>();
+            
+        // plans 시작시각 오름차순 정렬
+        Arrays.sort(plans, (o1, o2) -> o1[1].compareTo(o2[1]));
+        // plans-1을 반복하며
         for (int i = 0; i < plans.length-1; i++){
-            // 여유시간 = 다음 시작시간 - 현재 시작시간
-            int playTime = toTime(plans[i+1][1]) - toTime(plans[i][1]);
-            int needs = Integer.parseInt(plans[i][2]);
-                // 만약 여유시간 < 소요시간
-                if (playTime < needs){
-                    // 소요시간 - 여유시간만큼 stack에 push
-                    s.push(new Info(plans[i][0], needs - playTime));
-                }
-                // 만약 여유시간 >= 소요시간
-                else {
-                    // answer에 정답 추가
-                    answer.add(plans[i][0]);
-                    playTime -= needs;
-                    // 여유시간이 남아있고 stack이 비어있지 않다면
-                    while (playTime > 0 && !s.isEmpty()){
-                        // stack에서 꺼내서 그만큼 시간을 뺀다. -> 0이 되면 answer에 추가
-                        Info info = s.pop();
-                        // 여유시간 < 뺀 작업의 남은 소요시간이라면
-                        if (playTime < info.time){
-                            // 뺀 작업의 남은 소요시간 - 여유시간 만큼 다시 push
-                            // 여유시간 = 0;
-                            info.time -= playTime;
-                            s.push(info);
-                            playTime = 0;
-                        }
-                        // 반대라면
-                        else {
-                            // 해당 과제를 answer에 추가
-                            // playTime -= 해당 작업의 남은 소요시간
-                            answer.add(info.name);
-                            playTime -= info.time;
-                        }
+            // 현재 시작시각과 다음 시작시각의 여유시간을 계산
+            String subject = plans[i][0];
+            int left = toTime(plans[i+1][1]) - toTime(plans[i][1]);
+            int cost = Integer.parseInt(plans[i][2]);
+            // 만약 여유시간 < 소요시간이면,
+            if (left < cost){
+                // 소요시각 - (다음 시작시각-현재 시작시각)을 스택에 삽입
+                stack.push(new Info(subject, cost-left));
+            }
+            // 만약 여유시간 >= 소요시간이면,
+            else {
+                // 정답에 과목 삽입
+                answer.add(subject);
+                // 여유시간 -= 소요시간
+                left -= cost;
+                // 여유시간 > 0일 때까지
+                while (left > 0 && !stack.isEmpty()){
+                    // 스택 팝. 
+                    Info info = stack.pop();
+                    // 여유시간 >= 남은시간이라면
+                    if (left >= info.remain){
+                        // 여유시간 -= 남은시간, 스택 팝하여 정답에 출력
+                        left -= info.remain;
+                        answer.add(info.subject);
+                    }
+                    // 여유시간 < 남은시간이라면
+                    else {
+                        // 여유시간 = 0, 스택에 다시 (남은시간 - 여유시간) 삽입
+                        info.remain -= left;
+                        left = 0;
+                        stack.push(info);
                     }
                 }
+            }
         }
-        // 마지막 과제를 넣고, stack 순으로 answer에 정답 추가
+        // plans의 마지막 과목을 넣은 후, 스택이 빌 때까지 팝
         answer.add(plans[plans.length-1][0]);
-        while(!s.isEmpty()){
-            answer.add(s.pop().name);
+        while (!stack.isEmpty()){
+            answer.add(stack.pop().subject);
         }
         return answer;
     }
