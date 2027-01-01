@@ -1,79 +1,83 @@
 import java.util.*;
 
 class Solution {
+    List<String> tokens = new ArrayList<>();
+    String[] operator = new String[]{"+", "-", "*"};
+    String[] current = new String[3];
+    boolean[] isUsed = new boolean[3];
+    StringBuilder sb = new StringBuilder();
+    long answer = 0;
     
-    static List<String> token = new ArrayList<>();
-    static String[] operator = new String[]{"+", "-", "*"};
-    static boolean[] isUsed = new boolean[3];
-    static String[] priority = new String[3];
-    static long answer = 0;
-    
-    public long execute(long num1, long num2, String op){
+    public String operate(long prev, long cur, String op){
         switch(op){
-            case "+": return num1+num2;
-            case "*": return num1*num2;
-            default: return num1-num2;
-        }
+            case "+": return String.valueOf(prev+cur);
+            case "*": return String.valueOf(prev*cur);
+            default: return String.valueOf(prev-cur);
+        }   
     }
+    
+    public List<String> calculate(String op, List<String> copy){
+        // 스택 선언
+        Stack<String> stack = new Stack<>();
         
-    public List<String> calculate(List<String> copy, String op){
-        // 스택을 활용하여 계산
-        Stack<String> s = new Stack<>();
-        
+        // 토큰 리스트를 순회하며
         for (int i = 0; i < copy.size(); i++){
             String token = copy.get(i);
-            
-            // 연산자라면, stack에서 하나 추출하고 다음 것도 연산
+            // 맞는 op라면 스택 팝 + 연산 + 현재 토큰 계산 후 다시 스택에 넣음
             if (token.equals(op)){
-                long num1 = Long.parseLong(s.pop());
-                long num2 = Long.parseLong(copy.get(++i));
-                s.push(String.valueOf(execute(num1, num2, token)));
-            } else {
-                s.push(token);
+                long prev = Long.parseLong(stack.pop());
+                long cur = Long.parseLong(copy.get(++i));
+                stack.push(operate(prev, cur, token));
             }
+            // 다른 op거나 숫자라면 스택에 그대로 넣음
+            else stack.push(token);
         }
-        
-        return new ArrayList<>(s);
+        // 토큰 리스트 리턴 (스택을)
+        return new ArrayList<>(stack);
     }
     
     public void bTracking(int cnt){
-        // 3이 채워졌으면, 해당 연산자 우선순위에 따라 계산    
-        // 값이 최대치라면, 정답 갱신
+        // 만든 조합이 된다면
         if (cnt == 3){
-            List<String> copy = new ArrayList<>(token);
+            // 각 조합을 순회하며
+            List<String> copy = new ArrayList<>(tokens);
             for (int i = 0; i < 3; i++){
-                copy = calculate(copy, priority[i]);
+                // 계산 (토큰 리스트 갱신)
+                copy = calculate(current[i], copy);
             }
-            
+            // 최종 result(abs)가 answer보다 크다면 갱신
             answer = Math.max(answer, Math.abs(Long.parseLong(copy.get(0))));
         }
-        
+        // 백트래킹
         for (int i = 0; i < 3; i++){
             if (!isUsed[i]){
                 isUsed[i] = true;
-                priority[cnt] = operator[i];
+                current[cnt] = operator[i];
                 bTracking(cnt+1);
                 isUsed[i] = false;
             }
         }
     }
     
-    public long solution(String expression) {
-        
-        // expression을 순회하면서 
-        StringBuilder sb = new StringBuilder();
+    public long solution(String expression) {        
+        // expression을 토큰화
         for (char ch : expression.toCharArray()){
-            if ('0' <= ch && ch <= '9'){
+            // 숫자라면 sb에 추가
+            if (Character.isDigit(ch)){
                 sb.append(ch);
-            } else {
-                token.add(sb.toString());
+            }
+            // 문자라면 이전 sb.toString()후 op를 리스트에 추가
+            else {
+                tokens.add(sb.toString());
                 sb.setLength(0);
-                token.add(String.valueOf(ch));
+                tokens.add(String.valueOf(ch));
             }
         }
-        token.add(sb.toString());
+        // 마지막 숫자도 토큰 리스트에 추가
+        tokens.add(sb.toString());
         sb.setLength(0);
-        // 연산자 우선순위 백트래킹
+        
+        // 백트래킹으로 +, -, *의 모든 조합을 만듦
         bTracking(0);
         
         return answer;
