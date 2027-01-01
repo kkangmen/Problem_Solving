@@ -1,116 +1,72 @@
 import java.util.*;
 
 class Solution {
-    
-    String[][] graph;
+    char[][] graph;
     int[][] distance;
+    int[] start;
+    int[] labber;
+    int[] end;
     int[] dx = {0, 1, 0, -1};
     int[] dy = {1, 0, -1, 0};
     
-    class Point {
-        int x;
-        int y;
-        Point(int x, int y){
-            this.x = x;
-            this.y = y;
+    public int bfs(int[] begin, int[] point, int row, int col){
+        // 큐, distance 선언
+        Queue<int[]> q = new LinkedList<>();
+        distance = new int[row][col];
+        for (int i = 0; i < row; i++){
+            Arrays.fill(distance[i], -1);
         }
-    }
-    
-    public int bfs(int x, int y, String target, int targetX, int targetY){
-        Queue<Point> q = new LinkedList<>();
+        q.offer(new int[]{begin[0], begin[1]});
+        distance[begin[0]][begin[1]] = 0;
         
-        q.offer(new Point(x, y));
-        distance[x][y] = 0;
-        
+        // 큐가 빌때까지
         while (!q.isEmpty()){
-            Point curP = q.poll();
-            
-            if (graph[curP.x][curP.y].equals(target)){
-                break;
-            }
-            
+            int[] node = q.poll();
+            // 상하좌우로 이동하면서
             for (int i = 0; i < 4; i++){
-                int nx = curP.x + dx[i];
-                int ny = curP.y + dy[i];
-                if (0 <= nx && nx < graph.length && 0 <= ny && ny < graph[0].length){
-                    if (distance[nx][ny] == -1 && !graph[nx][ny].equals("X")){
-                        q.offer(new Point(nx, ny));
-                        distance[nx][ny] = distance[curP.x][curP.y] + 1;
+                int nx = node[0] + dx[i];
+                int ny = node[1] + dy[i];
+                if (0 <= nx && nx < row && 0 <= ny && ny < col){            
+                    // 새로운 지점이 "O"라면 방문 처리 후, 큐에 삽입
+                    if (graph[nx][ny] != 'X' && distance[nx][ny] == -1){
+                        q.offer(new int[]{nx, ny});
+                        distance[nx][ny] = distance[node[0]][node[1]] + 1;
+                    }
+                    // 새로운 지점이 "L이라면 distance 리턴"
+                    if (nx == point[0] && ny == point[1]) {
+                        return distance[node[0]][node[1]] + 1;
                     }
                 }
             }
         }
-        
-        return distance[targetX][targetY];
+        return 0;
     }
-    
     public int solution(String[] maps) {
-        int answer = 0;
-        int startX = 0;
-        int startY = 0;
-        int laberX = 0;
-        int laberY = 0;
-        int exitX = 0;
-        int exitY = 0;
-        // 초기화
-        graph = new String[maps.length][maps[0].length()];
-        distance = new int[maps.length][maps[0].length()];
+        
+        // maps를 통해 graph를 만들고 삽입 (시작점, 레버, 끝점 저장)
+        graph = new char[maps.length][maps[0].length()];
         for (int i = 0; i < maps.length; i++){
-            for (int j = 0; j < maps[i].length(); j++){
-                graph[i][j] = String.valueOf(maps[i].charAt(j));
-                if (graph[i][j].equals("S")){
-                    startX = i;
-                    startY = j;
-                }
-                if (graph[i][j].equals("L")){
-                    laberX = i;
-                    laberY = j;
-                }
-                if (graph[i][j].equals("E")){
-                    exitX = i;
-                    exitY = j;
-                }
+            for (int j = 0; j < maps[0].length(); j++){
+                graph[i][j] = maps[i].charAt(j);
+                if (graph[i][j] == 'S') start = new int[]{i, j};
+                if (graph[i][j] == 'L') labber = new int[]{i, j};
+                if (graph[i][j] == 'E') end = new int[]{i, j};
             }
         }
-        for (int i = 0; i < maps.length; i++){
-            Arrays.fill(distance[i], -1);
-        }
         
-        // 레버 탐색
-        int num = bfs(startX, startY, "L", laberX, laberY);
-        if(num == -1){
-            return -1;
-        } else {
-            answer += num;
-        }
-//         System.out.println(answer);
+        // 시작점으로부터 레버까지 bfs
+        int toLabber = bfs(start, labber, maps.length, maps[0].length());
         
-//         for (int i = 0; i < graph.length; i++){
-//             for (int j = 0; j < graph[0].length; j++){
-//                 System.out.print(distance[i][j] + " ");
-//             }
-//             System.out.println();
-//         }
+        // 만약 1차 bfs의 리턴값이 0이라면 -1 리턴
+        if (toLabber == 0) return -1;
+
+        // 레버로부터 끝점까지 bfs
+        int toEnd = bfs(labber, end, maps.length, maps[0].length());
         
-        // 초기화 후 레버에서부터 다시 탐색
-        for (int i = 0; i < maps.length; i++){
-            Arrays.fill(distance[i], -1);
-        }
+        // 만약 2차 bfs의 리턴값이 0이라면 -1 리턴
+        if (toEnd == 0) return -1;
         
-        num = bfs(laberX, laberY, "E", exitX, exitY);
-        if (num == -1){
-            return -1;
-        } else {
-            answer += num;
-        }
-        
-        // for (int i = 0; i < graph.length; i++){
-        //     for (int j = 0; j < graph[0].length; j++){
-        //         System.out.print(distance[i][j] + " ");
-        //     }
-        //     System.out.println();
-        // }
-        
-        return answer;
+        // 아니라면 1차 bfs + 2차 bfs를 더한 값이 정답
+        return toLabber + toEnd;
     }
 }
